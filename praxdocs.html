@@ -1001,13 +1001,13 @@ document.getElementById('wm-btn').onclick = async () => {
         const page = srcDoc.getPage(i);
         const wPage = wmDoc.getPage(Math.min(i, wmPageCount - 1));
         const { width, height } = page.getSize();
-        // Draw watermark behind: embed the watermark page, then re-embed the
-        // original page content on top via a new page construction.
         const embWm = await srcDoc.embedPage(wPage);
-        // We create a new page, draw watermark first, then existing content on top
-        const embSrc = await srcDoc.embedPage(page);
         page.drawPage(embWm, { x: 0, y: 0, width, height });
-        page.drawPage(embSrc, { x: 0, y: 0, width, height });
+        // drawPage appends its stream; move it first so it paints behind the content
+        const c = page.node.Contents();
+        const last = c.get(c.size() - 1);
+        c.remove(c.size() - 1);
+        c.insert(0, last);
       }
       const bytes = await srcDoc.save();
       results.push({ name: f.name, blob: new Blob([bytes], { type: 'application/pdf' }) });
