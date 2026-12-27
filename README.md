@@ -88,13 +88,13 @@ Built for situations where keyword scanning isn't enough — when you need to un
 **How to use:**
 
 1. Open `HighLit_AI.html` in your browser
-2. Select your AI provider and enter your API key — stored only in your browser session, never sent anywhere except the selected provider
+2. Select your AI provider and enter your API key — saved in this browser until you remove it (clear the box and click Save), never sent anywhere except the selected provider
 
    | Provider | Default model |
    |---|---|
    | Anthropic | claude-sonnet-4-6 |
    | OpenAI | gpt-4o |
-   | Gemini | gemini-2.0-flash |
+   | Gemini | gemini-3.6-flash |
    | OpenRouter | anthropic/claude-sonnet-4-5 |
 3. Paste your PubMed abstracts, MEDLINE export, or any safety text into the input panel — multiple abstracts are supported
 4. Optionally add product context (e.g. drug class, indication) for more targeted analysis
