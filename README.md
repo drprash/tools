@@ -163,7 +163,7 @@ Built for portfolio, business development, and generic-entry planning, where the
 
 Download fresh files each time — FDA updates the Orange Book regularly. Excel export uses [SheetJS](https://sheetjs.com/), bundled in the page, so the tool works fully offline.
 
-> **Research use only:** Results reflect FDA Orange Book patent listings only. They do not account for regulatory exclusivities, patent term extensions, pediatric exclusivity, litigation, or unlisted patents. Not legal advice — verify before making business or regulatory decisions.
+> **Research use only:** Results reflect FDA Orange Book patent listings only. They do not account for regulatory exclusivities (such as orphan or new chemical entity), litigation, or unlisted patents. Expiry dates are as listed by FDA and include applicable patent term extensions. Pediatric exclusivity appears as separate `*PED` entries, about 6 months after the base patent; these are counted as separate patents and can set the last expiry date. Not legal advice — verify before making business or regulatory decisions.
 
 ---
 
