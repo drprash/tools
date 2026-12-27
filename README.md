@@ -122,7 +122,7 @@ Built for pharmacovigilance and medical affairs workflows where you need to scan
 **What it does:**
 - Keyword categories are pre-loaded and fully editable — one term per line, one column per category
 - Each category gets a distinct highlight colour; a legend at the top identifies which colour means what
-- **Prefix stem matching** — entering `injur` catches "injury", "injured", "injuries", and "injurious" without requiring exact terms
+- **Prefix stem matching** — built-in stems such as `injur` catch "injury", "injured", "injuries", and "injurious" without requiring exact terms; add `*` to your own stems (e.g. `thromb*`)
 - Matching is case-insensitive throughout
 - Download the keyword table as an Excel file to edit offline, then re-upload the updated version
 
