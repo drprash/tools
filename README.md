@@ -31,7 +31,7 @@ These tools were developed by Dr. Prashant Patel, MBBS, MD, to address specific 
 A complete offline PDF toolkit. Open `praxdocs.html` in your browser.
 
 **What it does:**
-- **Merge** — combine multiple PDFs into one; select specific pages from each
+- **Merge** — combine multiple PDFs into one; click or type the pages you want from each
 - **Stamp / Watermark** — overlay a PDF (e.g. a "DRAFT" stamp or a company logo) onto another
 - **Rotate** — rotate pages individually or in bulk
 - **Convert to JPEG** — export individual pages as images

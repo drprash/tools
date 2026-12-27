@@ -362,11 +362,14 @@ table.table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .smerge-range-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .smerge-range-input.invalid{border-color:var(--danger)}
 .smerge-range-hint{font-family:var(--font-mono);font-size:12px;color:var(--text-3)}
-.smerge-preview-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;min-height:24px}
-.smerge-pill{font-family:var(--font-mono);font-size:12px;line-height:1;padding:4px 8px;border-radius:99px;background:var(--accent-soft);
-  color:var(--accent);border:1px solid var(--accent-border)}
+.smerge-pages{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding:3px;max-height:220px;overflow-y:auto}
+.smerge-page{min-width:44px;min-height:32px;padding:0 10px;font:400 12.5px/1 var(--font-mono);border-radius:99px;cursor:pointer;
+  background:var(--surface);color:var(--text-2);border:1px solid var(--border-strong)}
+.smerge-page:hover{border-color:var(--accent);color:var(--accent)}
+.smerge-page[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.smerge-page:focus-visible{border-radius:99px}
+.smerge-page:disabled{opacity:.5;cursor:not-allowed}
 .smerge-total{font-size:13px;color:var(--text-2);margin-top:8px}
-.smerge-empty{font-size:13px;color:var(--text-3);font-style:italic;padding:4px 0}
 
 /* Compress quality cards */
 .quality-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -409,6 +412,7 @@ table.table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
   .seg.opt-seg button{padding:0 6px}
   .smerge-range-row{flex-direction:column;align-items:stretch;gap:6px}
   .smerge-range-input{width:100%}
+  .smerge-page{min-height:40px;min-width:48px}
   .result-file{flex-wrap:wrap}
   .result-file .dl-btn{width:100%}
   .result-file .rf-name{flex-basis:calc(100% - 40px)}
@@ -631,8 +635,8 @@ table.table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
     <section class="page" id="page-smerge">
       <div class="page-head">
         <h1>Selective Merge</h1>
-        <p class="lead">Upload PDFs, define a page range or individual pages for each file, then merge only the selected pages into one document.</p>
-        <div class="alert alert-info" role="note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div>Enter pages as a range (<strong>1-3</strong>), individual pages (<strong>1,3,5</strong>), or a mix (<strong>1-3,5,7-9</strong>). Leave blank to include all pages. Pages are added in file order. Bookmarks are not carried over to the merged file.</div></div>
+        <p class="lead">Upload PDFs, pick the pages you want from each file, then merge only those pages into one document.</p>
+        <div class="alert alert-info" role="note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div>Click page numbers to pick them, or type them as a range or list (<strong>1-3,5,7-9</strong>). If you pick none, all pages are included. Pages are added in file and page order. Bookmarks are not carried over to the merged file.</div></div>
       </div>
       <div class="card">
         <div class="card-body">
@@ -1606,6 +1610,16 @@ function parseRange(str, pageCount) {
   return { indices: [...indices].sort((a, b) => a - b) };
 }
 
+// The reverse of parseRange: sorted 0-based indices to "1-3, 5"
+function formatRange(indices) {
+  const runs = [];
+  for (const i of indices) {
+    const last = runs[runs.length - 1];
+    if (last && i === last[1] + 1) last[1] = i; else runs.push([i, i]);
+  }
+  return runs.map(([a, b]) => a === b ? `${a + 1}` : `${a + 1}-${b + 1}`).join(', ');
+}
+
 function chevronIcon() {
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 }
@@ -1666,49 +1680,42 @@ function renderSmergeBlock(entry, idx) {
   rangeRow.appendChild(inp);
   rangeRow.appendChild(hint);
 
-  const pills = document.createElement('div');
-  pills.className = 'smerge-preview-pills';
+  const pages = document.createElement('div');
+  pages.className = 'smerge-pages';
+  pages.setAttribute('role', 'group');
+  pages.setAttribute('aria-label', 'Pages of ' + entry.file.name);
+  for (let i = 0; i < entry.pageCount; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'smerge-page';
+    b.textContent = 'p' + (i + 1);
+    b.setAttribute('aria-label', 'Page ' + (i + 1));
+    b.onclick = () => {
+      const picked = new Set(inp.value.trim() ? parseRange(inp.value, entry.pageCount).indices : []);
+      if (!picked.delete(i)) picked.add(i);
+      inp.value = formatRange([...picked].sort((a, b) => a - b));
+      updatePreview();
+    };
+    pages.appendChild(b);
+  }
 
   const total = document.createElement('div');
   total.className = 'smerge-total';
+  total.setAttribute('role', 'status');
 
   function updatePreview() {
     const val = inp.value.trim();
     const { indices, error } = parseRange(val, entry.pageCount);
-    const pages = indices.map(i => i + 1);
-    pills.innerHTML = '';
-    if (error) {
-      inp.classList.add('invalid');
-      total.textContent = error;
-      total.style.color = 'var(--danger)';
-    } else {
-      inp.classList.remove('invalid');
-      if (pages.length === 0) {
-        const em = document.createElement('span');
-        em.className = 'smerge-empty';
-        em.textContent = val ? 'No pages in range' : 'All pages selected (blank = all)';
-        pills.appendChild(em);
-        total.textContent = val ? '0 pages selected' : `${entry.pageCount} pages selected`;
-      } else {
-        // Show up to 20 pills then a "+N more"
-        const show = pages.slice(0, 20);
-        show.forEach(p => {
-          const pill = document.createElement('span');
-          pill.className = 'smerge-pill';
-          pill.textContent = 'p' + p;
-          pills.appendChild(pill);
-        });
-        if (pages.length > 20) {
-          const more = document.createElement('span');
-          more.className = 'smerge-pill';
-          more.style.cssText = 'background:var(--surface-2);color:var(--text-2);border-color:var(--border-strong);';
-          more.textContent = `+${pages.length - 20} more`;
-          pills.appendChild(more);
-        }
-        total.textContent = `${pages.length} page${pages.length !== 1 ? 's' : ''} selected`;
-        total.style.color = 'var(--text-2)';
-      }
-    }
+    const picked = new Set(val ? indices : []); // blank merges every page, but none is picked
+    [...pages.children].forEach((b, i) => {
+      b.setAttribute('aria-pressed', picked.has(i));
+      b.disabled = !!error; // a click would overwrite the entry being corrected
+    });
+    inp.classList.toggle('invalid', !!error);
+    total.style.color = error ? 'var(--danger)' : '';
+    total.textContent = error || (val
+      ? `${picked.size} of ${entry.pageCount} page${entry.pageCount !== 1 ? 's' : ''} selected`
+      : `No pages picked, so ${entry.pageCount !== 1 ? `all ${entry.pageCount}` : 'the only page'} will be merged`);
     entry.rangeStr = val;
     updateSmergeBtn();
   }
@@ -1717,7 +1724,7 @@ function renderSmergeBlock(entry, idx) {
   updatePreview();
 
   body.appendChild(rangeRow);
-  body.appendChild(pills);
+  body.appendChild(pages);
   body.appendChild(total);
   block.appendChild(header);
   block.appendChild(body);
