@@ -659,6 +659,7 @@ table.table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
       <div class="page-head">
         <h1>Compress PDF</h1>
         <p class="lead">Reduce PDF file size by re-rendering pages at a lower resolution. Choose a quality preset to balance file size against visual fidelity.</p>
+        <div class="alert alert-warning" role="note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><strong>Text and links are lost.</strong> Every page becomes an image, so the output cannot be searched, selected or copied, and its links stop working. Keep your original.</div></div>
         <div class="alert alert-info" role="note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div>Pages are re-rendered via PDF.js and re-embedded as compressed images. Text-only PDFs may not shrink significantly — this works best on PDFs containing images or scans.</div></div>
       </div>
       <div class="card">
@@ -1513,9 +1514,11 @@ document.getElementById('compress-btn').onclick = async () => {
       const outBytes = await outDoc.save({ useObjectStreams: true });
       const savedBytes = srcSize - outBytes.byteLength;
       const savedPct = ((savedBytes / srcSize) * 100).toFixed(1);
+      const grew = outBytes.byteLength >= srcSize;
       results.push({
-        name: baseName(f) + '_compressed.pdf',
-        blob: new Blob([outBytes], { type: 'application/pdf' }),
+        name: grew ? f.name : baseName(f) + '_compressed.pdf',
+        blob: grew ? f : new Blob([outBytes], { type: 'application/pdf' }),
+        grew,
         origSize: srcSize,
         newSize: outBytes.byteLength,
         savedPct: parseFloat(savedPct)
@@ -1526,12 +1529,12 @@ document.getElementById('compress-btn').onclick = async () => {
     const wrap = document.getElementById('compress-status');
     const box = document.createElement('div');
     box.className = 'result-box';
-    box.innerHTML = `<div class="result-header">${checkIcon()}<span>${results.length} file${results.length !== 1 ? 's' : ''} compressed · ${label} quality</span></div><div class="result-files" id="compress-results"></div>`;
+    box.innerHTML = `<div class="result-header">${checkIcon()}<span>${results.length} file${results.length !== 1 ? 's' : ''} processed · ${label} quality</span></div><div class="result-files" id="compress-results"></div>`;
     wrap.innerHTML = '';
     wrap.appendChild(box);
     const list = document.getElementById('compress-results');
 
-    results.forEach(({ name, blob, origSize, newSize, savedPct }) => {
+    results.forEach(({ name, blob, grew, origSize, newSize, savedPct }) => {
       const url = URL.createObjectURL(blob);
       const row = document.createElement('div');
       row.className = 'result-file';
@@ -1550,10 +1553,16 @@ document.getElementById('compress-btn').onclick = async () => {
         <span class="compress-stat"><span class="cs-label">After: </span><span class="cs-val">${fmt(newSize)}</span></span>
         <span class="compress-stat"><span class="cs-label">Size change: </span><span class="cs-val" style="color:${savingColor}">${sign}${absP}%</span></span>
       `;
+      if (grew) {
+        const note = document.createElement('span');
+        note.style.cssText = 'width:100%;font-size:13px;';
+        note.textContent = 'Compression did not make this file smaller. The download is your original, unchanged.';
+        meta.appendChild(note);
+      }
 
       const dl = document.createElement('button');
-      dl.className = 'btn btn-sm btn-primary dl-btn'; dl.type = 'button'; dl.setAttribute('aria-label', 'Download ' + name);
-      dl.innerHTML = dlIcon() + 'Download';
+      dl.className = 'btn btn-sm btn-primary dl-btn'; dl.type = 'button'; dl.setAttribute('aria-label', (grew ? 'Download original ' : 'Download ') + name);
+      dl.innerHTML = dlIcon() + (grew ? 'Download original' : 'Download');
       dl.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); };
 
       row.appendChild(dl);

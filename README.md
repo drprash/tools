@@ -35,7 +35,7 @@ A complete offline PDF toolkit. Open `praxdocs.html` in your browser.
 - **Stamp / Watermark** — overlay a PDF (e.g. a "DRAFT" stamp or a company logo) onto another
 - **Rotate** — rotate pages individually or in bulk
 - **Convert to JPEG** — export individual pages as images
-- **Compress** — reduce file size with selectable quality presets
+- **Compress** — reduce file size with selectable quality presets; pages become images, so text and links are lost
 
 **How to use:**
 
