@@ -859,7 +859,8 @@ function renderFiles(listId, files, onRemove) {
   files.forEach((f, i) => {
     const d = document.createElement('div');
     d.className = 'file-item';
-    d.innerHTML = pdfIcon() + `<span class="fname">${f.name}</span><span class="fsize">${fmt(f.size)}</span>`;
+    d.innerHTML = pdfIcon() + `<span class="fname"></span><span class="fsize">${fmt(f.size)}</span>`;
+    d.querySelector('.fname').textContent = f.name;
     const rm = document.createElement('button');
     rm.className = 'rm';
     rm.type = 'button';
@@ -889,14 +890,16 @@ function setupZone(zoneId, inputId, multi, onFiles) {
 }
 
 /* ── Status helpers ── */
-function setStatus(id, html) {
-  document.getElementById(id).innerHTML = html;
+function setStatus(id, html, msg) {
+  const el = document.getElementById(id);
+  el.innerHTML = html;
+  if (msg) el.querySelector('.status span').textContent = msg; // may contain filenames
 }
 function processingStatus(id, msg) {
-  setStatus(id, `<div class="alert alert-info status processing" role="status">${warnIcon()}<span>${msg}</span></div><div class="progress-bar"><div class="progress-fill"></div></div>`);
+  setStatus(id, `<div class="alert alert-info status processing" role="status">${warnIcon()}<span></span></div><div class="progress-bar"><div class="progress-fill"></div></div>`, msg);
 }
 function errorStatus(id, msg) {
-  setStatus(id, `<div class="alert alert-danger status error" role="alert">${alertIcon()}<span>${msg}</span></div>`);
+  setStatus(id, `<div class="alert alert-danger status error" role="alert">${alertIcon()}<span></span></div>`, msg);
 }
 function clearStatus(id) { setStatus(id, ''); }
 
@@ -913,7 +916,8 @@ function makeResultBox(statusId, results, useImg) {
     const url = URL.createObjectURL(blob);
     const row = document.createElement('div');
     row.className = 'result-file';
-    row.innerHTML = (useImg ? imgIcon() : pdfIcon()) + `<span class="rf-name">${name}</span>`;
+    row.innerHTML = (useImg ? imgIcon() : pdfIcon()) + '<span class="rf-name"></span>';
+    row.querySelector('.rf-name').textContent = name;
     const dl = document.createElement('button');
     dl.className = 'btn btn-sm btn-primary dl-btn'; dl.type = 'button'; dl.setAttribute('aria-label', 'Download ' + name);
     dl.innerHTML = dlIcon() + 'Download';
@@ -1274,11 +1278,13 @@ function renderSmergeBlock(entry, idx) {
   header.className = 'smerge-file-header';
   header.innerHTML = `
     ${pdfIcon()}
-    <span class="sf-name">${entry.file.name}</span>
+    <span class="sf-name"></span>
     <span class="sf-pages">${entry.pageCount} page${entry.pageCount !== 1 ? 's' : ''}</span>
     <span class="sf-chevron">${chevronIcon()}</span>
-    <button type="button" class="sf-rm" title="Remove" aria-label="Remove ${entry.file.name}">${xIcon()}</button>
+    <button type="button" class="sf-rm" title="Remove">${xIcon()}</button>
   `;
+  header.querySelector('.sf-name').textContent = entry.file.name;
+  header.querySelector('.sf-rm').setAttribute('aria-label', 'Remove ' + entry.file.name);
   header.querySelector('.sf-rm').onclick = e => {
     e.stopPropagation();
     state.smerge.splice(idx, 1);
@@ -1540,7 +1546,8 @@ document.getElementById('compress-btn').onclick = async () => {
       row.className = 'result-file';
       row.style.flexWrap = 'wrap';
       row.style.gap = '6px';
-      row.innerHTML = pdfIcon() + `<span class="rf-name">${name}</span>`;
+      row.innerHTML = pdfIcon() + '<span class="rf-name"></span>';
+      row.querySelector('.rf-name').textContent = name;
 
       const meta = document.createElement('div');
       meta.className = 'compress-result-meta';
