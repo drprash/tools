@@ -218,7 +218,7 @@ If you see "File not found" instead, it means the file was moved or deleted. Cli
 
 **Time Blocks:** Below the MITs is a time-block scheduler. Add blocks with a start time, end time, and label. This is your intended shape for the day — not a rigid schedule, but a plan that forces you to think about whether your MITs will actually fit.
 
-**Priority Matrix:** Tasks you add anywhere in FOCUS can be dragged into one of four quadrants. This view is useful at end-of-week to see where your energy has been going versus where it should go.
+**Priority Matrix:** Tasks you add anywhere in FOCUS can be assigned to one of four quadrants; click a task in the matrix to move it. This view is useful at end-of-week to see where your energy has been going versus where it should go.
 
 ---
 
