@@ -560,7 +560,7 @@ table.table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
     <section class="page" id="page-rotate">
       <div class="page-head">
         <h1>Rotate PDF</h1>
-        <p class="lead">Rotate all pages in each PDF by the chosen angle. Output files keep their original filenames.</p>
+        <p class="lead">Rotate all pages in each PDF by the chosen angle. Output files are named <code>filename_rotated.pdf</code>.</p>
       </div>
       <div class="card">
         <div class="card-body">
@@ -1083,7 +1083,7 @@ document.getElementById('stamp-btn').onclick = async () => {
         page.drawPage(emb, { x: 0, y: 0, width, height });
       }
       const bytes = await srcDoc.save();
-      results.push({ name: f.name, blob: new Blob([bytes], { type: 'application/pdf' }) });
+      results.push({ name: baseName(f) + '_stamped.pdf', blob: new Blob([bytes], { type: 'application/pdf' }) });
     }
     makeResultBox('stamp-status', results);
     showClear('stamp-clear');
@@ -1128,7 +1128,7 @@ document.getElementById('wm-btn').onclick = async () => {
         c.insert(0, last);
       }
       const bytes = await srcDoc.save();
-      results.push({ name: f.name, blob: new Blob([bytes], { type: 'application/pdf' }) });
+      results.push({ name: baseName(f) + '_watermarked.pdf', blob: new Blob([bytes], { type: 'application/pdf' }) });
     }
     makeResultBox('wm-status', results);
     showClear('wm-clear');
@@ -1166,7 +1166,7 @@ document.getElementById('rotate-btn').onclick = async () => {
         page.setRotation(PDFLib.degrees((cur + state.rotateDir + 360) % 360));
       });
       const bytes = await doc.save();
-      results.push({ name: f.name, blob: new Blob([bytes], { type: 'application/pdf' }) });
+      results.push({ name: baseName(f) + '_rotated.pdf', blob: new Blob([bytes], { type: 'application/pdf' }) });
     }
     makeResultBox('rotate-status', results);
     showClear('rotate-clear');
