@@ -324,6 +324,7 @@ table.table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .status-wrap{margin-top:16px}
 .status-wrap:empty{display:none}
 .status .icon{width:16px;height:16px}
+.status span{white-space:pre-line;overflow-wrap:anywhere;min-width:0}
 .progress-bar{height:3px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:8px}
 .progress-fill{height:100%;background:var(--accent);border-radius:99px;animation:prog 1.4s ease-in-out infinite}
 @keyframes prog{0%,100%{width:15%;margin-left:0}50%{width:60%;margin-left:25%}}
@@ -1400,13 +1401,18 @@ function updateSmergeBtn() {
 }
 
 setupZone('smerge-zone', 'smerge-input', true, async files => {
+  const failed = [];
   for (const f of files) {
     try {
       const bytes = await readFile(f);
       const doc = await PDFLib.PDFDocument.load(bytes);
       state.smerge.push({ file: f, pageCount: doc.getPageCount(), rangeStr: '' });
-    } catch(e) { /* skip unreadable files */ }
+    } catch (e) {
+      failed.push(`${f.name}: ${/encrypted/i.test(e.message) ? 'the PDF is encrypted or password-protected.' : e.message}`);
+    }
   }
+  if (failed.length) errorStatus('smerge-status', 'Could not load:\n' + failed.join('\n'));
+  else if (document.querySelector('#smerge-status .error')) clearStatus('smerge-status');
   renderSmergeBlocks();
   updateSmergeBtn();
 });
