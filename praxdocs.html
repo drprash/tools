@@ -1098,7 +1098,7 @@ document.getElementById('jpeg-btn').onclick = async () => {
       fileIdx++;
       processingStatus('jpeg-status', `Converting file ${fileIdx}/${state.jpeg.length}: ${f.name}`);
       const bytes = await readFile(f);
-      const pdfDoc = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+      const pdfDoc = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
       const fname = baseName(f);
       const scale = 150 / 72;
       for (let p = 1; p <= pdfDoc.numPages; p++) {
@@ -1384,7 +1384,7 @@ document.getElementById('compress-btn').onclick = async () => {
 
       const srcBytes = await readFile(f);
       const srcSize = srcBytes.byteLength; // read before PDF.js transfers (detaches) the buffer
-      const pdfJsDoc = await window.pdfjsLib.getDocument({ data: srcBytes }).promise;
+      const pdfJsDoc = await window.pdfjsLib.getDocument({ data: srcBytes, isEvalSupported: false }).promise;
       const outDoc = await PDFLib.PDFDocument.create();
 
       for (let p = 1; p <= pdfJsDoc.numPages; p++) {
